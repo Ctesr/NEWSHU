@@ -6,6 +6,8 @@
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#111719" name="theme-color"/>
 <title>广州新华 · 图书电商自营生态</title>
+<style>html{background:#111719}</style>
+<script>(()=>{const root=document.documentElement;root.classList.add('js');if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){root.classList.add('motion-boot');setTimeout(()=>root.classList.remove('motion-boot'),3000)}})();</script>
 <style>
 :root{--paper:#f3f2ec;--paper2:#e8eae4;--white:#fbfbf8;--ink:#111719;--ink2:#1c2829;--muted:#68736e;--line:#d5d9d2;--blue:#5964f2;--lime:#d9f36a;--coral:#ec665a;--teal:#4f9d85;--darkline:rgba(255,255,255,.17);--max:1280px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}a{color:inherit;text-decoration:none}button{font:inherit}::selection{background:var(--lime);color:var(--ink)}.wrap{width:min(var(--max),calc(100% - 88px));margin:auto}
@@ -340,6 +342,9 @@ body,.section,.footer,.hero{background:#111719;color:var(--white)}
 </style>
 <style>
 /* V3.9 — coordinated chapter entrances, independent of business loop timers. */
+/* V4.3: hold entrance targets before first paint; use only one entrance system. */
+.hero .herocopy,.heroart,.herofoot{animation:none;opacity:1;transform:none}
+.motion-boot .herocopy h1 span,.motion-boot .herocopy .sub,.motion-boot #particleBook,.motion-boot .herofoot a{opacity:0}
 .js .reveal,.js .reveal.in,.js .section .head.in,.js #c1 .definition.in,.js #teams .team.in{opacity:1;transform:none;transition:none}
 .js .section .head.in .title,.js .section .head.in .lead,.js #teams .teamhead,.js #contact .footerin{animation:none;clip-path:none;transform:none;opacity:1}
 .js .hero .herocopy,.js .heroart,.js .herofoot{animation:none;opacity:1;transform:none}
@@ -628,14 +633,14 @@ function particle(t){
 function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);mx=mix(mx,px,.07);my=mix(my,py,.07);glow();particle(time)}
 function tick(now){frame=0;if(rm.matches||!visible||document.hidden)return;if(!last)last=now;let dt=now-last;if(dt>=32){time+=Math.min(dt,70)/1000;last=now;draw()}frame=requestAnimationFrame(tick)}
 function sync(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;draw();if(!rm.matches&&visible&&!document.hidden)frame=requestAnimationFrame(tick)}
-function resize(){let r=stage.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);draw()}
+function resize(){const r=stage.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),d=Math.min(devicePixelRatio||1,1.5);if(W===w&&H===h&&dpr===d)return;W=w;H=h;dpr=d;const bw=Math.round(W*dpr),bh=Math.round(H*dpr);if(canvas.width!==bw)canvas.width=bw;if(canvas.height!==bh)canvas.height=bh;draw()}
 canvas.addEventListener('pointermove',e=>{if(rm.matches||e.pointerType==='touch')return;let r=canvas.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5});canvas.addEventListener('pointerleave',()=>{px=py=0});new ResizeObserver(resize).observe(stage);new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync()},{threshold:.01}).observe(stage);document.addEventListener('visibilitychange',sync);rm.addEventListener('change',sync);resize();sync();})();</script><script>(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('art-running',e.isIntersecting&&!document.hidden)));document.querySelectorAll('.lane-art').forEach(e=>io.observe(e));document.addEventListener('visibilitychange',()=>{document.querySelectorAll('.lane-art').forEach(e=>{const r=e.getBoundingClientRect();e.classList.toggle('art-running',!document.hidden&&r.bottom>0&&r.top<innerHeight)})})})();</script><script>
 (()=>{'use strict';const root=document.documentElement,rm=matchMedia('(prefers-reduced-motion: reduce)'),$=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)];if(!('IntersectionObserver'in window)||rm.matches)return;
 const groups=new Map(),targets=[];let io;const prepare=(el,type,delay=0,duration=850)=>{if(!el)return null;el.dataset.entrance=type;el.style.setProperty('--motion-delay',delay+'ms');el.style.setProperty('--motion-duration',duration+'ms');el.classList.add('motion-wait');targets.push(el);return el};
 const group=(trigger,spec)=>{if(!trigger)return;const list=spec.map(([el,type,delay,duration])=>prepare(el,type,delay,duration)).filter(Boolean);if(list.length)groups.set(trigger,list)};
 const fire=list=>list.forEach(el=>{if(!el.classList.contains('motion-wait'))return;el.classList.remove('motion-wait');el.classList.add('motion-play');const finish=()=>{el.classList.remove('motion-play');el.removeEventListener('animationend',finish)};el.addEventListener('animationend',finish);setTimeout(finish,2000)});
 const mobile=matchMedia('(max-width:760px)').matches;
-const hero=$('#top');group(hero,[...$$('.herocopy h1 span').map((e,i)=>[e,'title',i*140,1000]),[$('.herocopy .sub'),'lift',370,900],[$('#particleBook'),'fade',220,1100],...$$('.herofoot a').map((e,i)=>[e,'lift',520+i*80,750])]);
+const hero=$('#top');if(root.classList.contains('motion-boot'))group(hero,[...$$('.herocopy h1 span').map((e,i)=>[e,'title',i*140,1000]),[$('.herocopy .sub'),'lift',370,900],[$('#particleBook'),'fade',220,1100],...$$('.herofoot a').map((e,i)=>[e,'lift',520+i*80,750])]);
 for(const sec of $$('.section')){const h=$('.head',sec);if(h)group(h,[[$('.title',h),'title',0,950],[$('.lead',h),'lift',190,850]]);}
 const defs=$$('.definitiongrid .definition');if(mobile)defs.forEach(e=>group(e,[[e,'lift',0,750]]));else group($('.definitiongrid'),defs.map((e,i)=>[e,'lift',100+i*140,850]));
 // Do not animate transforms on ecosystem nodes: the SVG route system uses their exact positions.
@@ -645,7 +650,7 @@ for(const grid of $$('.dual,.coopgrid')){const lanes=$$(':scope > article',grid)
 const teamHead=$('#teams .teamhead');if(teamHead)group(teamHead,[[$('h2',teamHead),'team',0,520],[$('span',teamHead),'team',90,450]]);$$('#teams .team').forEach((e,i)=>group(e,[[e,'team',mobile?0:i*55,560]]));group($('#contact'),[[$('.footertitle'),'title',0,900],[$('.footerintro'),'lift',140,850],[$('.footerin .contact'),'right',220,850],[$('.copy'),'fade',400,700]]);
 root.classList.add('motion-on');io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){fire(groups.get(e.target)||[]);io.unobserve(e.target)}}),{threshold:0,rootMargin:'0px 0px -12% 0px'});const teamIO=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);visible.forEach(e=>{fire(groups.get(e.target)||[]);teamIO.unobserve(e.target)})},{threshold:0,rootMargin:'0px 0px 7% 0px'});groups.forEach((v,k)=>{if(k.closest('#teams'))teamIO.observe(k);else io.observe(k)});
 // Cover has a deterministic entrance even when loaded directly at the top.
-if(scrollY<100){fire(groups.get(hero)||[]);io.unobserve(hero)}
+if(scrollY<100){fire(groups.get(hero)||[]);io.unobserve(hero)}root.classList.remove('motion-boot');
 // Reversible scroll-linked handover: outgoing cover recedes; chapter numerals drift across the shared background.
 const sections=$$('.section');let pending=0;const clamp=(x)=>Math.max(0,Math.min(1,x));function update(){pending=0;if(rm.matches)return;const h=innerHeight,y=scrollY;const p=clamp((y-hero.offsetHeight*.32)/(h*.7));hero.style.setProperty('--intro-exit',(-p*64).toFixed(1)+'px');hero.style.setProperty('--intro-alpha',(1-p*.48).toFixed(3));for(const s of sections){const r=s.getBoundingClientRect();if(r.top>h*1.3||r.bottom< -h*.3)continue;const t=clamp((h-r.top)/(h+Math.min(h,r.height)));s.style.setProperty('--chapter-drift',((.5-t)*(mobile?45:120)).toFixed(1)+'px')}}function schedule(){if(!pending)pending=requestAnimationFrame(update)}addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});schedule();rm.addEventListener('change',()=>{if(rm.matches){io.disconnect();teamIO.disconnect();targets.forEach(e=>e.classList.remove('motion-wait','motion-play'));root.classList.remove('motion-on')}});
 // A keyboard focus or direct anchor must never leave controls visually hidden.
